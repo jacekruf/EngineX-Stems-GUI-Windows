@@ -64,6 +64,23 @@ def _device_description(worker) -> tuple[str, str]:
 
 def install_telemetry(drive_stems) -> None:
     """Wrap selected drive_stems operations with best-effort progress events."""
+    # Validate the full hook surface before changing anything. If upstream
+    # renames or removes one of these functions, fail before partially wrapping
+    # the worker; main() catches the error and runs the untouched worker.
+    required = ("songs_of", "on_drive", "wanted", "run", "Maker", "place")
+    missing = [name for name in required if not hasattr(drive_stems, name)]
+    maker = getattr(drive_stems, "Maker", None)
+    if maker is not None:
+        missing.extend(
+            f"Maker.{name}"
+            for name in ("__init__", "make")
+            if not hasattr(maker, name)
+        )
+    if missing:
+        raise AttributeError(
+            "upstream EngineX worker hooks changed; missing: " + ", ".join(missing)
+        )
+
     # Retain track title and duration from the library database without opening
     # or decoding any audio files a second time.
     original_songs_of = drive_stems.songs_of
@@ -241,8 +258,23 @@ def main() -> int:
     except Exception as exc:
         print(f"Could not import the EngineX drive worker: {exc}", file=sys.stderr, flush=True)
         return 1
-    install_telemetry(drive_stems)
-    emit("stage", "startup", "Detailed activity reporting is enabled.")
+    # Telemetry is an optional GUI enhancement, never a prerequisite for making
+    # Stems. Upstream EngineX may refactor or rename worker functions between
+    # releases; if our instrumentation no longer matches, keep the original
+    # worker usable and continue without detailed activity events.
+    try:
+        install_telemetry(drive_stems)
+    except Exception as exc:
+        detail = str(exc).splitlines()[0] if str(exc).splitlines() else type(exc).__name__
+        print(
+            "EngineX GUI: detailed progress telemetry is unavailable "
+            f"({detail}). Continuing with normal EngineX Stems processing.",
+            file=sys.stderr,
+            flush=True,
+        )
+    else:
+        emit("stage", "startup", "Detailed activity reporting is enabled.")
+
     return int(drive_stems.main())
 
 

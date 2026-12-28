@@ -7,6 +7,10 @@ A native Windows desktop application and graphical installer for generating and 
 **Supported systems:** Windows 10 22H2 (build 19045) and Windows 11, x64.  
 **Project:** Windows-only, x64.
 
+> **Unofficial community project:** EngineX Stems GUI for Windows is independently developed and is not an official EngineX product. It is not affiliated with, endorsed by, or maintained by Cd1s or the EngineX-OS project. This repository is the place to report issues with this GUI and its Windows installer. For the upstream EngineX-OS worker itself, visit [Cd1s/EngineX-OS](https://github.com/Cd1s/EngineX-OS).
+
+The Linux edition is maintained separately in the [EngineX-Stems-GUI repository](https://github.com/jacekruf/EngineX-Stems-GUI).
+
 ## Features
 
 - Generate Stems for an Engine DJ library on a mounted drive.
