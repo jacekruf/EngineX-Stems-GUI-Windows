@@ -21,6 +21,7 @@ The Linux edition is maintained separately in the [EngineX-Stems-GUI repository]
 - Split work into the entire library, halves, or thirds.
 - Optionally create High Stems for tracks that already have Stems.
 - Follow the current track, overall completion percentage, and worker messages.
+- Switch between light and dark appearance with the small sun/moon control at the top-right of the application header; the selected theme is remembered for the next launch.
 - Open the separate **Live progress** window only when needed; activity is collected while the window is hidden.
 - Cancel a running job; after cancellation, the GUI refreshes the target drive's playlist list.
 - Install Start menu and optional desktop shortcuts with the new EngineX Stems icon.

@@ -13,12 +13,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QProcess, QProcessEnvironment, QTimer
-from PySide6.QtGui import QIcon, QFontDatabase, QTextCursor
+from PySide6.QtCore import Qt, QProcess, QProcessEnvironment, QTimer, QSettings
+from PySide6.QtGui import QIcon, QFontDatabase, QTextCursor, QFont
 from PySide6.QtWidgets import (
     QApplication, QMainWindow, QDialog, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
     QGroupBox, QLabel, QComboBox, QLineEdit, QPushButton, QCheckBox,
-    QProgressBar, QPlainTextEdit, QFileDialog, QMessageBox, QSplitter,
+    QProgressBar, QPlainTextEdit, QFileDialog, QMessageBox,
+    QToolButton,
 )
 
 APP_DIR = Path(__file__).resolve().parent
@@ -55,6 +56,206 @@ def append_plain_text_following_tail(editor: QPlainTextEdit, text: str) -> None:
     # document cursor or a long unwrapped line change the horizontal view.
     editor.verticalScrollBar().setValue(editor.verticalScrollBar().maximum())
     horizontal_bar.setValue(horizontal_position)
+
+
+def application_stylesheet(theme: str) -> str:
+    """Return a consistent light or dark palette for all application windows."""
+    if theme == "dark":
+        return """
+            QWidget {
+                background-color: #202124;
+                color: #e8eaed;
+            }
+            QMainWindow, QDialog {
+                background-color: #202124;
+            }
+            QGroupBox {
+                border: 1px solid #4a4d52;
+                border-radius: 6px;
+                margin-top: 10px;
+                padding: 10px 8px 8px 8px;
+                font-weight: 600;
+            }
+            QGroupBox::title {
+                subcontrol-origin: margin;
+                left: 10px;
+                padding: 0 5px;
+                color: #d7dae0;
+            }
+            QLineEdit, QComboBox, QPlainTextEdit {
+                background-color: #292a2d;
+                color: #f1f3f4;
+                border: 1px solid #5f6368;
+                border-radius: 4px;
+                padding: 5px 7px;
+                selection-background-color: #496b9a;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #292a2d;
+                color: #f1f3f4;
+                selection-background-color: #345b89;
+                selection-color: #ffffff;
+                border: 1px solid #5f6368;
+            }
+            QPushButton {
+                background-color: #34363a;
+                color: #f1f3f4;
+                border: 1px solid #5f6368;
+                border-radius: 4px;
+                padding: 6px 12px;
+            }
+            QPushButton:hover {
+                background-color: #414449;
+                border-color: #7b8088;
+            }
+            QPushButton:pressed {
+                background-color: #292a2d;
+            }
+            QPushButton:disabled {
+                color: #85888d;
+                background-color: #292a2d;
+                border-color: #414449;
+            }
+            QCheckBox::indicator {
+                width: 15px;
+                height: 15px;
+            }
+            QProgressBar {
+                background-color: #292a2d;
+                color: #f1f3f4;
+                border: 1px solid #5f6368;
+                border-radius: 4px;
+                text-align: center;
+            }
+            QProgressBar::chunk {
+                background-color: #477db8;
+                border-radius: 3px;
+            }
+            QScrollBar:vertical {
+                background: #202124;
+                width: 12px;
+                margin: 0;
+            }
+            QScrollBar::handle:vertical {
+                background: #5f6368;
+                min-height: 24px;
+                border-radius: 5px;
+            }
+            QScrollBar:horizontal {
+                background: #202124;
+                height: 12px;
+                margin: 0;
+            }
+            QScrollBar::handle:horizontal {
+                background: #5f6368;
+                min-width: 24px;
+                border-radius: 5px;
+            }
+            QScrollBar::add-line, QScrollBar::sub-line {
+                width: 0;
+                height: 0;
+            }
+            QToolButton#themeToggle {
+                background: transparent;
+                color: #f4d06f;
+                border: none;
+                border-radius: 16px;
+                padding: 0;
+                font-size: 20px;
+            }
+            QToolButton#themeToggle:hover {
+                background-color: #383a3f;
+            }
+        """
+
+    return """
+        QWidget {
+            background-color: #f4f4f4;
+            color: #171717;
+        }
+        QMainWindow, QDialog {
+            background-color: #f4f4f4;
+        }
+        QGroupBox {
+            border: 1px solid #d2d2d2;
+            border-radius: 6px;
+            margin-top: 10px;
+            padding: 10px 8px 8px 8px;
+            font-weight: 600;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin;
+            left: 10px;
+            padding: 0 5px;
+            color: #333333;
+        }
+        QLineEdit, QComboBox, QPlainTextEdit {
+            background-color: #ffffff;
+            color: #171717;
+            border: 1px solid #c7c7c7;
+            border-radius: 4px;
+            padding: 5px 7px;
+            selection-background-color: #b7d4f2;
+        }
+        QComboBox QAbstractItemView {
+            background-color: #ffffff;
+            color: #171717;
+            selection-background-color: #dceafa;
+            selection-color: #171717;
+            border: 1px solid #c7c7c7;
+        }
+        QPushButton {
+            background-color: #f7f7f7;
+            color: #171717;
+            border: 1px solid #c5c5c5;
+            border-radius: 4px;
+            padding: 6px 12px;
+        }
+        QPushButton:hover {
+            background-color: #e9e9e9;
+            border-color: #a9a9a9;
+        }
+        QPushButton:pressed {
+            background-color: #dddddd;
+        }
+        QPushButton:disabled {
+            color: #999999;
+            background-color: #eeeeee;
+            border-color: #dddddd;
+        }
+        QCheckBox::indicator {
+            width: 15px;
+            height: 15px;
+        }
+        QProgressBar {
+            background-color: #ffffff;
+            color: #171717;
+            border: 1px solid #c7c7c7;
+            border-radius: 4px;
+            text-align: center;
+        }
+        QProgressBar::chunk {
+            background-color: #5794d0;
+            border-radius: 3px;
+        }
+        QToolButton#themeToggle {
+            background: transparent;
+            color: #d49b13;
+            border: none;
+            border-radius: 16px;
+            padding: 0;
+            font-size: 20px;
+        }
+        QToolButton#themeToggle:hover {
+            background-color: #e7e7e7;
+        }
+    """
+
+
+def apply_application_theme(app: QApplication, theme: str) -> None:
+    """Apply the selected theme globally, including the separate progress dialog."""
+    app.setStyleSheet(application_stylesheet(theme))
+    app.setProperty("enginexTheme", theme)
 
 
 def windows_worker_arguments(args: list[str]) -> list[str]:
@@ -202,10 +403,12 @@ class ProgressDialog(QDialog):
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, theme="light"):
         super().__init__()
+        self.settings = QSettings()
+        self.current_theme = theme if theme in ("light", "dark") else "light"
         self.setWindowTitle("EngineX Stems")
-        self.setMinimumSize(780, 720)
+        self.setMinimumSize(780, 680)
         self.resize(940, 850)
         self.setWindowIcon(QIcon(str(APP_DIR / "icons" / ("enginex-stems.ico" if IS_WINDOWS and (APP_DIR / "icons" / "enginex-stems.ico").is_file() else "enginex-stems.svg"))))
         self.worker_script = GUI_WORKER if IS_WINDOWS and GUI_WORKER.is_file() else WORKER
@@ -241,21 +444,42 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(central)
         root = QVBoxLayout(central)
         root.setContentsMargins(18, 16, 18, 16)
-        root.setSpacing(12)
+        root.setSpacing(8)
 
+        # Keep the title, job settings and action buttons together in the upper
+        # section. The main vertical layout automatically gives the log area the
+        # flexible space left over when the window is resized.
+        top_panel = QWidget()
+        top_layout = QVBoxLayout(top_panel)
+        top_layout.setContentsMargins(0, 0, 0, 0)
+        top_layout.setSpacing(12)
+
+        header_row = QHBoxLayout()
+        header_row.setContentsMargins(0, 0, 0, 0)
         header = QLabel("EngineX Stems")
         header_font = header.font()
         header_font.setPointSize(header_font.pointSize() + 7)
         header_font.setBold(True)
         header.setFont(header_font)
-        root.addWidget(header)
+        header_row.addWidget(header)
+        header_row.addStretch(1)
+
+        self.theme_button = QToolButton()
+        self.theme_button.setObjectName("themeToggle")
+        self.theme_button.setAutoRaise(True)
+        self.theme_button.setFixedSize(34, 34)
+        self.theme_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.theme_button.setFont(QFont("Segoe UI Symbol", 19))
+        self.theme_button.clicked.connect(self.toggle_theme)
+        header_row.addWidget(self.theme_button, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        top_layout.addLayout(header_row)
+        self.update_theme_button()
 
         settings = QGroupBox("Job settings")
         grid = QGridLayout(settings)
         grid.setHorizontalSpacing(12)
         grid.setVerticalSpacing(9)
         grid.setColumnStretch(1, 1)
-        root.addWidget(settings)
 
         self.action = QComboBox()
         self.action.addItems(["Generate Stems", "List / analyze only", "Copy Stems from another drive"])
@@ -286,7 +510,7 @@ class MainWindow(QMainWindow):
         self.add_row(grid, 5, "Playlist IDs", self.playlists)
         self.add_row(grid, 6, "Processing part", self.part)
         grid.addWidget(self.better, 7, 1)
-        root.addWidget(settings)
+        top_layout.addWidget(settings)
 
         action_row = QHBoxLayout()
         self.start_button = QPushButton("Generate Stems")
@@ -308,16 +532,16 @@ class MainWindow(QMainWindow):
         action_row.addWidget(self.details_button)
         action_row.addStretch(1)
         action_row.addWidget(self.status)
-        root.addLayout(action_row)
+        top_layout.addLayout(action_row)
 
         log_group = QGroupBox("Progress and messages")
         log_layout = QVBoxLayout(log_group)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
         self.log.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
-        self.log.setMinimumHeight(220)
+        self.log.setMinimumHeight(90)
         log_layout.addWidget(self.log)
-        root.addWidget(log_group, 1)
+        log_group.setMinimumHeight(132)
 
         progress_group = QGroupBox("Rendering progress")
         progress_layout = QVBoxLayout(progress_group)
@@ -332,12 +556,44 @@ class MainWindow(QMainWindow):
         progress_layout.addSpacing(3)
         progress_layout.addWidget(self.overall_label)
         progress_layout.addWidget(self.overall_bar)
-        root.addWidget(progress_group)
+        progress_group.setMinimumHeight(105)
+
+        # Automatic vertical sizing: keep the job controls and rendering summary
+        # at their natural heights, and let Progress and messages absorb the
+        # remaining space as the user resizes the application window.
+        top_panel.setMinimumHeight(0)
+        log_group.setMinimumHeight(132)
+        progress_group.setMinimumHeight(105)
+        root.addWidget(top_panel, 0)
+        root.addWidget(log_group, 1)
+        root.addWidget(progress_group, 0)
+
+        # Discard a saved splitter layout from earlier GUI revisions. The normal
+        # layout now manages all section sizing automatically.
+        self.settings.remove("layout/mainSplitterState")
 
         self.update_mode()
         self.append_log("Choose an action and select the drive containing your Engine DJ library.")
         if not IS_WINDOWS:
             self.append_log("Using your desktop's native Qt style and window decorations.")
+
+    def update_theme_button(self):
+        # The glyph shows the active theme: sun for light, moon for dark.
+        if self.current_theme == "dark":
+            self.theme_button.setText("☾")
+            self.theme_button.setToolTip("Dark mode is active — switch to light mode")
+            self.theme_button.setAccessibleName("Switch to light mode")
+        else:
+            self.theme_button.setText("☀")
+            self.theme_button.setToolTip("Light mode is active — switch to dark mode")
+            self.theme_button.setAccessibleName("Switch to dark mode")
+
+    def toggle_theme(self):
+        self.current_theme = "dark" if self.current_theme == "light" else "light"
+        apply_application_theme(QApplication.instance(), self.current_theme)
+        self.settings.setValue("appearance/theme", self.current_theme)
+        self.settings.sync()
+        self.update_theme_button()
 
     @staticmethod
     def add_row(grid, row, label, widget):
@@ -787,8 +1043,12 @@ def main():
     app.setOrganizationName("EngineX")
     icon_file = APP_DIR / "icons" / ("enginex-stems.ico" if IS_WINDOWS and (APP_DIR / "icons" / "enginex-stems.ico").is_file() else "enginex-stems.svg")
     app.setWindowIcon(QIcon(str(icon_file)))
-    # Let the operating system supply the native Qt theme and window decorations.
-    window = MainWindow()
+    settings = QSettings()
+    theme = str(settings.value("appearance/theme", "light")).strip().lower()
+    if theme not in ("light", "dark"):
+        theme = "light"
+    apply_application_theme(app, theme)
+    window = MainWindow(theme=theme)
     window.show()
     sys.exit(app.exec())
 
