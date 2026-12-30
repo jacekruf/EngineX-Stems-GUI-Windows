@@ -140,7 +140,11 @@ EngineX-Stems-GUI-Windows/
 
 ## Testing status
 
-The Windows installer and application have been exercised on a Windows 10 Pro x64 laptop (build 19045), including installation, Stems generation, and the deferred uninstaller. The detailed activity window and log-scrolling behaviour are included in this project version. Testing across different Windows editions, GPU models, and audio libraries is still encouraged; please include the Windows installer/uninstaller log when reporting a problem.
+**EngineX-OS v5.4.0.6 tested successfully:** The Windows installer successfully downloaded and installed the official v5.4.0.6 Windows x64 package. The GUI launched successfully, and Stems rendering completed successfully using the updated worker.
+
+The Windows installer and application have also been exercised on a Windows 10 Pro x64 laptop (build 19045), including installation, Stems generation, and the deferred uninstaller. The detailed activity window and log-scrolling behaviour are included in this project version.
+
+Testing across different Windows editions, GPU models, and audio libraries is still encouraged; please include the Windows installer/uninstaller log when reporting a problem.
 
 ## Licence
 
